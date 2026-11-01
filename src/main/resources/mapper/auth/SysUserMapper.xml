@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.center.island.modules.auth.mapper.SysUserMapper">
+
+    <sql id="columns">
+        id, username, password, nickname, status, created_at, updated_at
+    </sql>
+
+    <select id="findByUsername" resultType="com.center.island.modules.auth.domain.SysUser">
+        SELECT <include refid="columns"/>
+        FROM sys_user
+        WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="com.center.island.modules.auth.domain.SysUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, nickname, status)
+        VALUES (#{username}, #{password}, #{nickname}, #{status})
+    </insert>
+
+</mapper>

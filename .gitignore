@@ -2,3 +2,6 @@
 build/
 bin/
 .kotlin/
+data/
+*.mv.db
+*.trace.db
