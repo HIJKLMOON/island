@@ -4,15 +4,15 @@
 
 ## 0. 目标与选型
 
-| 项 | 结论 |
-| --- | --- |
-| 认证方式 | 无状态 JWT，`Authorization: Bearer <token>` |
-| 技术栈 | Spring Security 7 + OAuth2 Resource Server（Nimbus） |
-| 签名算法 | HS256 对称密钥，密钥来自配置 / 环境变量 |
-| 密码存储 | BCrypt（`BCryptPasswordEncoder`） |
-| 令牌有效期 | 1 小时 |
+| 项         | 结论                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| 认证方式   | 无状态 JWT，`Authorization: Bearer <token>`                          |
+| 技术栈     | Spring Security 7 + OAuth2 Resource Server（Nimbus）                 |
+| 签名算法   | HS256 对称密钥，密钥来自配置 / 环境变量                              |
+| 密码存储   | BCrypt（`BCryptPasswordEncoder`）                                    |
+| 令牌有效期 | 1 小时                                                               |
 | 需鉴权范围 | 除 `/auth/login`、`/auth/register` 外全部接口（含示例接口 `/hello`） |
-| 依赖版本 | 全部由 Spring Boot BOM 管理，不在版本目录里写死版本号 |
+| 依赖版本   | 全部由 Spring Boot BOM 管理，不在版本目录里写死版本号                |
 
 > 选择 Spring Security 而不是手写 jjwt + 拦截器，原因是：依赖版本可被 BOM 统一管理，令牌解析/过期/签名校验由框架完成，后续加角色权限有现成扩展点。
 
@@ -61,13 +61,13 @@ spring-boot-webmvc-test = { module = "org.springframework.boot:spring-boot-webmv
 
 ```yaml
 island:
-  security:
-    jwt:
-      # HS256 对称密钥，至少 32 字节；生产环境务必通过 ISLAND_JWT_SECRET 覆盖。
-      secret: ${ISLAND_JWT_SECRET:island-dev-only-secret-change-me-in-production}
-      issuer: island
-      # 访问令牌有效期
-      ttl: 1h
+    security:
+        jwt:
+            # HS256 对称密钥，至少 32 字节；生产环境务必通过 ISLAND_JWT_SECRET 覆盖。
+            secret: ${ISLAND_JWT_SECRET:island-dev-only-secret-change-me-in-production}
+            issuer: island
+            # 访问令牌有效期
+            ttl: 1h
 ```
 
 `src/main/java/com/center/island/common/security/JwtProperties.java` 用 record + 构造器校验做配置绑定：
@@ -253,13 +253,13 @@ modules/auth/
 配套 `src/main/resources/mapper/auth/SysUserMapper.xml`（`mapper/**/*.xml` 已由 `mybatis.mapper-locations` 覆盖）：
 
 ```xml
-<select id="findByUsername" resultType="com.center.island.modules.auth.domain.SysUser">
+<select id="findByUsername" resultType="com.anetar.island.modules.auth.domain.SysUser">
     SELECT <include refid="columns"/>
     FROM sys_user
     WHERE username = #{username}
 </select>
 
-<insert id="insert" parameterType="com.center.island.modules.auth.domain.SysUser"
+<insert id="insert" parameterType="com.anetar.island.modules.auth.domain.SysUser"
         useGeneratedKeys="true" keyProperty="id">
     INSERT INTO sys_user (username, password, nickname, status)
     VALUES (#{username}, #{password}, #{nickname}, #{status})
@@ -332,12 +332,12 @@ public class AuthController {
 
 `common/exception/GlobalExceptionHandler` 增加（原本只有 `IllegalArgumentException` 与兜底 `Exception`）：
 
-| 异常 | HTTP | message |
-| --- | --- | --- |
-| `MethodArgumentNotValidException` | 400 | 首个字段校验提示 |
-| `HttpMessageNotReadableException` | 400 | 请求体格式错误 |
-| `DisabledException` | 403 | 账号已被禁用 |
-| `AuthenticationException` | 401 | 异常自带信息（如 用户名或密码错误） |
+| 异常                              | HTTP | message                             |
+| --------------------------------- | ---- | ----------------------------------- |
+| `MethodArgumentNotValidException` | 400  | 首个字段校验提示                    |
+| `HttpMessageNotReadableException` | 400  | 请求体格式错误                      |
+| `DisabledException`               | 403  | 账号已被禁用                        |
+| `AuthenticationException`         | 401  | 异常自带信息（如 用户名或密码错误） |
 
 Spring 会按最具体的异常类型匹配，`DisabledException` 虽然继承 `AuthenticationException`，仍会被优先命中。
 
@@ -503,11 +503,11 @@ public class NoteController {
 
 业务异常沿用现有约定，不必新增异常类型：
 
-| 场景 | 写法 | 返回 |
-| --- | --- | --- |
-| 参数 / 业务校验失败 | `throw new IllegalArgumentException("...")` | 400 |
-| 未登录、令牌无效 | 由过滤器链处理 | 401 |
-| 已登录但无权限 | 抛 `AccessDeniedException`，或用 `hasRole` 拦截 | 403 |
+| 场景                | 写法                                            | 返回 |
+| ------------------- | ----------------------------------------------- | ---- |
+| 参数 / 业务校验失败 | `throw new IllegalArgumentException("...")`     | 400  |
+| 未登录、令牌无效    | 由过滤器链处理                                  | 401  |
+| 已登录但无权限      | 抛 `AccessDeniedException`，或用 `hasRole` 拦截 | 403  |
 
 ### 11.4 测试模板
 
@@ -562,11 +562,11 @@ public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
 ### 11.6 自查清单
 
-| 检查项 | 说明 |
-| --- | --- |
-| 接口是否真的需要公开 | 默认受保护，只有明确要求才加白名单 |
-| 身份是否只来自令牌 | 不接受客户端传入的 `userId` 作为身份 |
-| 出参是否泄露敏感字段 | DTO 里不要出现 `password` |
-| 是否有新的迁移脚本 | 改表一律新增 `V3__*.sql`，不修改已执行过的脚本 |
-| 是否覆盖 401 / 200 用例 | 见 11.4 |
-| 是否同步文档 | 更新 `README.md` 的接口表，必要时补充本文件 |
+| 检查项                  | 说明                                           |
+| ----------------------- | ---------------------------------------------- |
+| 接口是否真的需要公开    | 默认受保护，只有明确要求才加白名单             |
+| 身份是否只来自令牌      | 不接受客户端传入的 `userId` 作为身份           |
+| 出参是否泄露敏感字段    | DTO 里不要出现 `password`                      |
+| 是否有新的迁移脚本      | 改表一律新增 `V3__*.sql`，不修改已执行过的脚本 |
+| 是否覆盖 401 / 200 用例 | 见 11.4                                        |
+| 是否同步文档            | 更新 `README.md` 的接口表，必要时补充本文件    |

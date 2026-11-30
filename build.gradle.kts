@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.spring.boot)
 }
 
-group = "com.center"
+group = "com.anetar"
 version = "1.0.0"
 
 java {
@@ -48,5 +48,5 @@ dependencies {
 }
 
 springBoot {
-    mainClass.set("com.center.island.IslandApplication")
+    mainClass.set("com.anetar.island.IslandApplication")
 }

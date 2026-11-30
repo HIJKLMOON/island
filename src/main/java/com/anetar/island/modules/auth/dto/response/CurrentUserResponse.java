@@ -1,0 +1,3 @@
+package com.anetar.island.modules.auth.dto.response;
+
+public record CurrentUserResponse(Long id, String username, String nickname) {}
